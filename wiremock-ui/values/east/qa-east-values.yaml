@@ -1,0 +1,14 @@
+# QA East environment values for WireMock UI
+# Only environment-specific overrides
+
+virtualService:
+  hosts:
+    - aks01-qa-eus2.bunn.com
+
+wiremockServers:
+  - name: "QA WireMock"
+    url: "https://aks01-qa-eus2.bunn.com/wiremock"
+    port: null
+
+akv2k8s:
+  vaultName: eus2-qa-aks-kv

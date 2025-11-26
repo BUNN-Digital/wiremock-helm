@@ -1,46 +1,99 @@
-![CI](https://github.com/wiremock/helm-charts/actions/workflows/ci.yaml/badge.svg)
-
 # WireMock Helm Charts
 
-Helm Chart for WireMock deployment to Kubernetes.
-It allows deploying the official [WireMock Docker images](https://github.com/wiremock/wiremock-docker)
-and also other charts that extend it,
-in particular [holomekc/wiremock](https://github.com/holomekc/wiremock) with embedded UI.
+Multi-chart Helm repository for deploying WireMock to Kubernetes, managed via ArgoCD.
 
-# Quick Start
+## Charts
 
-## Pre-requisites
+| Chart | Description |
+|-------|-------------|
+| `wiremock-server` | WireMock mock server with embedded GUI (holomekc/wiremock-gui) |
+| `wiremock-ui` | Standalone React UI for managing WireMock stubs (plouc/wiremock-ui) |
 
-1. [Install Minikube](https://kubernetes.io/docs/tasks/tools/install-minikube/) or use another Kubernetes cluster
-2. [Install Helm](https://helm.sh/docs/intro/install/)
+## Repository Structure
 
-## Install WireMock
-
-```bash
-helm upgrade --install <release_name> ./chart/<chart_name>
+```
+wiremock-helm/
+├── wiremock-server/           # WireMock Server chart
+│   ├── Chart.yaml
+│   ├── values.yaml
+│   ├── templates/
+│   ├── mappings/              # Default stub mappings
+│   ├── responses/             # Default response files
+│   ├── values/east/           # Environment-specific values
+│   └── argocd/east/           # ArgoCD Application manifests
+│
+└── wiremock-ui/               # WireMock UI chart
+    ├── Chart.yaml
+    ├── values.yaml
+    ├── templates/
+    ├── app/                   # React source code
+    ├── Dockerfile             # Multi-stage Docker build
+    ├── nginx.conf
+    ├── values/east/
+    └── argocd/east/
 ```
 
-Setup port forwarding
+## Deployment
+
+### Via ArgoCD (Recommended)
+
+Apply the ArgoCD Application manifests:
 
 ```bash
-$ export POD_NAME=$(kubectl get pods --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "wiremock.name" . }},app.kubernetes.io/instance={{ .Release.Name }}" -o jsonpath="{.items[0].metadata.name}")
+# WireMock Server
+kubectl apply -f wiremock-server/argocd/east/argocd-development-east-application.yaml -n argocd
+kubectl apply -f wiremock-server/argocd/east/argocd-qa-east-application.yaml -n argocd
 
-$ kubectl port-forward $POD_NAME 8080:{{ .Values.service.internalPort}}
+# WireMock UI
+kubectl apply -f wiremock-ui/argocd/east/argocd-development-east-application.yaml -n argocd
+kubectl apply -f wiremock-ui/argocd/east/argocd-qa-east-application.yaml -n argocd
 ```
 
-## Verify Wiremock deployment
-
-To verify erifying a response using Wiremock, run
+### Via Helm (Local Testing)
 
 ```bash
-$ curl -X POST http://127.0.0.1:8080/v1/hello
+# WireMock Server
+helm install wiremock-server ./wiremock-server \
+  -f wiremock-server/values/east/development-east-values.yaml \
+  -n wiremock --create-namespace
+
+# WireMock UI (requires Docker image to be built first)
+helm install wiremock-ui ./wiremock-ui \
+  -f wiremock-ui/values/east/development-east-values.yaml \
+  -n wiremock
 ```
 
-To check the web app when using `holomekc/wiremock`, visit http://127.0.0.1:8080/__admin/webapp on your browser.
-    
-# References:
+## Building WireMock UI Docker Image
 
-- [WireMock Java Library](https://github.com/tomakehurst/wiremock)
-- [Official WireMock Docker Image](https://github.com/wiremock/wiremock-docker)
-- [WireMock extended with Web UI](https://github.com/holomekc/wiremock), a project by [(@holomekc]https://github.com/holomekc)
+```bash
+cd wiremock-ui
+docker build -t <your-registry>/wiremock-ui:1.0.0 .
+docker push <your-registry>/wiremock-ui:1.0.0
+```
 
+## Access URLs
+
+| Environment | WireMock Server | WireMock UI |
+|-------------|-----------------|-------------|
+| Development | `https://aks01-dev-eus2.bunn.com/wiremock/` | `https://aks01-dev-eus2.bunn.com/wiremock-ui/` |
+| QA | `https://aks01-qa-eus2.bunn.com/wiremock/` | `https://aks01-qa-eus2.bunn.com/wiremock-ui/` |
+
+The built-in WireMock GUI is also available at `/wiremock/__admin/webapp`.
+
+## Configuration
+
+### WireMock Server
+
+- **Mappings**: Place JSON files in `wiremock-server/mappings/` or use `mappings.configMapName` to reference external ConfigMap
+- **Responses**: Place files in `wiremock-server/responses/` or use `responses.configMapName`
+
+### WireMock UI
+
+- **Servers**: Configure via `wiremockServers` in values file
+- **Config**: Injected via ConfigMap at `/etc/wiremock-ui/defaultServers.json`
+
+## References
+
+- [WireMock Documentation](https://wiremock.org/)
+- [holomekc/wiremock](https://github.com/holomekc/wiremock) - WireMock with embedded GUI
+- [plouc/wiremock-ui](https://github.com/plouc/wiremock-ui) - Standalone UI

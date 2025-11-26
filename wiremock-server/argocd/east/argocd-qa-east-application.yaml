@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: qa-wiremock-server
+  labels:
+    app.kubernetes.io/name: wiremock-server
+    app.kubernetes.io/environment: qa
+    app.kubernetes.io/region: east
+spec:
+  destination:
+    name: BUN-EASTUS2-QA-AKS01
+    namespace: wiremock
+    server: ''
+  source:
+    path: ./wiremock-server
+    repoURL: https://gitlab.com/bunn-digital/web/qa/wiremock-helm.git
+    targetRevision: main
+    helm:
+      valueFiles:
+        - values/east/qa-east-values.yaml
+  project: qa-applications
+  syncPolicy:
+    managedNamespaceMetadata:
+      labels:
+        istio-injection: enabled
+        goldilocks.fairwinds.com/enabled: 'true'
+    syncOptions:
+      - CreateNamespace=true
+    automated:
+      prune: true
+      selfHeal: true

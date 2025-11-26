@@ -1,0 +1,113 @@
+# Default values for wiremock-server.
+# This is a YAML-formatted file.
+
+# Variables for reuse
+variables:
+  containerRegistrySecret: &containerRegistrySecret dockerhub-container-registry-credentials
+
+replicaCount: 1
+
+image:
+  repository: holomekc/wiremock-gui
+  tag: 2.32.0.2
+  pullPolicy: IfNotPresent
+
+initContainer:
+  image:
+    repository: busybox
+    tag: "1.36"
+    pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: *containerRegistrySecret
+
+nameOverride: ""
+fullnameOverride: "wiremock-server"
+
+serviceAccount:
+  create: true
+  automountToken: false
+  name: ""
+  annotations: {}
+
+service:
+  name: wiremock
+  type: ClusterIP
+  externalPort: 9021
+  internalPort: 9021
+
+# Ingress (disabled by default, using VirtualService instead)
+ingress:
+  enabled: false
+  class: istio
+  annotations: {}
+  path: /wiremock
+  hosts: []
+  tls: []
+
+# Istio VirtualService
+virtualService:
+  enabled: true
+  gateways:
+    - istio-system/httpbin-gateway
+  hosts:
+    - change-me.bunn.com
+  prefix: /wiremock/
+
+# WireMock environment configuration
+env:
+  WIREMOCK_OPTIONS: "--port=9021,--max-request-journal=1000,--local-response-templating,--root-dir=/home/wiremock/storage"
+
+# Probes configuration
+probes:
+  liveness:
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 6
+  readiness:
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+# Resource limits
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+scheme: "HTTP"
+
+# Mappings configuration (hybrid approach)
+# Option 1: Use chart-embedded mappings (default)
+# Option 2: Override with external ConfigMap by setting configMapName
+mappings:
+  configMapName: ""  # Set to external ConfigMap name to override
+  inline: {}
+
+# Responses configuration (hybrid approach)
+responses:
+  configMapName: ""  # Set to external ConfigMap name to override
+  inline: {}
+
+# Azure Key Vault integration via akv2k8s
+akv2k8s:
+  vaultName: "change-me"
+  containerRegistry:
+    enabled: true
+    akv:
+      secret:
+        name: *containerRegistrySecret
+        type: secret
+    k8s:
+      secret:
+        name: *containerRegistrySecret
+        type: kubernetes.io/dockerconfigjson

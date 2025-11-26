@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: development-wiremock-server
+  labels:
+    app.kubernetes.io/name: wiremock-server
+    app.kubernetes.io/environment: development
+    app.kubernetes.io/region: east
+spec:
+  destination:
+    name: BUN-EASTUS2-DEVELOPMENT-AKS01
+    namespace: wiremock
+    server: ''
+  source:
+    path: ./wiremock-server
+    repoURL: https://gitlab.com/bunn-digital/web/qa/wiremock-helm.git
+    targetRevision: main
+    helm:
+      valueFiles:
+        - values/east/development-east-values.yaml
+  project: dev-applications
+  syncPolicy:
+    managedNamespaceMetadata:
+      labels:
+        istio-injection: enabled
+        goldilocks.fairwinds.com/enabled: 'true'
+    syncOptions:
+      - CreateNamespace=true
+    automated:
+      prune: true
+      selfHeal: true

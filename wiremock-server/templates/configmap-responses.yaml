@@ -1,0 +1,20 @@
+{{- if not .Values.responses.configMapName }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "wiremock.fullname" . }}-responses-configs
+  labels:
+    {{- include "wiremock.labels" . | nindent 4 }}
+data:
+  {{- $files := .Files }}
+  {{- range $key, $value := .Files }}
+  {{- if hasPrefix "responses/" $key }}
+  {{ $key | trimPrefix "responses/" }}: {{ $files.Get $key | quote }}
+  {{- end }}
+  {{- end }}
+  {{- with .Values.responses.inline }}
+  {{- range $name, $content := . }}
+  {{ $name }}: {{ $content | toJson | quote }}
+  {{- end }}
+  {{- end }}
+{{- end }}

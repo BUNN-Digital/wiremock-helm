@@ -1,0 +1,19 @@
+apiVersion: v2
+name: wiremock-ui
+description: A Helm chart for WireMock UI - a standalone web interface for managing WireMock stubs
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+maintainers:
+  - name: BUNNdigital
+icon: "https://wiremock.org/images/logos/wiremock/logo_square.svg"
+home: "https://github.com/plouc/wiremock-ui"
+sources:
+  - "https://gitlab.com/bunn-digital/web/qa/wiremock-helm"
+  - "https://github.com/plouc/wiremock-ui"
+keywords:
+  - wiremock
+  - ui
+  - api-mocking
+  - testing
+  - stub-management

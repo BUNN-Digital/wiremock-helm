@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "wiremock-ui.fullname" . }}-config
+  labels:
+    {{- include "wiremock-ui.labels" . | nindent 4 }}
+data:
+  defaultServers.json: |
+    {
+      "servers": [
+        {{- $servers := .Values.wiremockServers }}
+        {{- range $index, $server := $servers }}
+        {{- if $index }},{{ end }}
+        {
+          "name": {{ $server.name | quote }},
+          "url": {{ $server.url | quote }},
+          "port": {{ $server.port | default "null" }}
+        }
+        {{- end }}
+      ]
+    }

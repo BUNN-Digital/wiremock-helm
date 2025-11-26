@@ -1,0 +1,20 @@
+apiVersion: v2
+name: wiremock-server
+description: A Helm chart for WireMock Server deployment on Kubernetes with GUI support
+type: application
+version: 1.0.0
+appVersion: "2.32.0.2"
+maintainers:
+  - name: BUNNdigital
+icon: "https://wiremock.org/images/logos/wiremock/logo_square.svg"
+home: "https://wiremock.org"
+sources:
+  - "https://gitlab.com/bunn-digital/web/qa/wiremock-helm"
+  - "https://github.com/holomekc/wiremock"
+  - "https://github.com/wiremock/wiremock"
+keywords:
+  - wiremock
+  - api
+  - api-mocking
+  - testing
+  - stub

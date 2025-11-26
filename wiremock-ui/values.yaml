@@ -1,0 +1,90 @@
+# Default values for wiremock-ui.
+# This is a YAML-formatted file.
+
+# Variables for reuse
+variables:
+  containerRegistrySecret: &containerRegistrySecret dockerhub-container-registry-credentials
+
+replicaCount: 1
+
+image:
+  # Update this to your container registry
+  repository: change-me/wiremock-ui
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: *containerRegistrySecret
+
+nameOverride: ""
+fullnameOverride: "wiremock-ui"
+
+serviceAccount:
+  create: true
+  automountToken: false
+  name: ""
+  annotations: {}
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+# Istio VirtualService
+virtualService:
+  enabled: true
+  gateways:
+    - istio-system/httpbin-gateway
+  hosts:
+    - change-me.bunn.com
+  prefix: /wiremock-ui/
+
+# WireMock servers the UI can connect to
+wiremockServers:
+  - name: "Local WireMock"
+    url: "http://wiremock-server.wiremock.svc.cluster.local:9021"
+    port: null
+
+# Resource limits
+resources:
+  limits:
+    cpu: 200m
+    memory: 128Mi
+  requests:
+    cpu: 50m
+    memory: 64Mi
+
+# Probes configuration
+probes:
+  liveness:
+    path: /health
+    port: 8080
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+  readiness:
+    path: /health
+    port: 8080
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Azure Key Vault integration via akv2k8s
+akv2k8s:
+  vaultName: "change-me"
+  containerRegistry:
+    enabled: true
+    akv:
+      secret:
+        name: *containerRegistrySecret
+        type: secret
+    k8s:
+      secret:
+        name: *containerRegistrySecret
+        type: kubernetes.io/dockerconfigjson

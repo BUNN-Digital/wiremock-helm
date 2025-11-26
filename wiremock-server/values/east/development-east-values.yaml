@@ -1,0 +1,18 @@
+# Development East environment values for WireMock Server
+# Only environment-specific overrides
+
+virtualService:
+  hosts:
+    - aks01-dev-eus2.bunn.com
+
+akv2k8s:
+  vaultName: eus2-aks-dev-kv
+
+# Development resources (lower than default)
+resources:
+  limits:
+    cpu: 250m
+    memory: 256Mi
+  requests:
+    cpu: 50m
+    memory: 128Mi

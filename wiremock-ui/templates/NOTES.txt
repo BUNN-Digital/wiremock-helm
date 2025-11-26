@@ -1,0 +1,22 @@
+WireMock UI has been deployed!
+
+{{- if .Values.virtualService.enabled }}
+Access the WireMock UI at:
+{{- range .Values.virtualService.hosts }}
+  https://{{ . }}{{ $.Values.virtualService.prefix }}
+{{- end }}
+{{- else if contains "ClusterIP" .Values.service.type }}
+To access WireMock UI locally, run:
+  export POD_NAME=$(kubectl get pods --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "wiremock-ui.name" . }},app.kubernetes.io/instance={{ .Release.Name }}" -o jsonpath="{.items[0].metadata.name}")
+  kubectl port-forward $POD_NAME 8080:{{ .Values.service.targetPort }}
+
+Then visit: http://127.0.0.1:8080/
+{{- end }}
+
+Configured WireMock servers:
+{{- range .Values.wiremockServers }}
+  - {{ .name }}: {{ .url }}
+{{- end }}
+
+To verify the deployment:
+  kubectl get pods -n {{ .Release.Namespace }} -l app.kubernetes.io/name={{ include "wiremock-ui.name" . }}

@@ -1,0 +1,22 @@
+# Patterns to ignore when building packages.
+.DS_Store
+.git/
+.gitignore
+.idea/
+*.swp
+*.bak
+*.tmp
+*.orig
+*~
+
+# Application source (used for Docker build, not Helm)
+app/
+
+# Docker files
+Dockerfile
+.dockerignore
+nginx.conf
+
+# CI/CD
+.gitlab-ci.yml
+.travis.yml
